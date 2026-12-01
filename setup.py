@@ -142,6 +142,7 @@ pub const LINE_ENDING: &str = "\\n";
 rust_lib_mod_content = """
 pub mod day_{day:0>2};
 """.lstrip()
+DAYS = 12
 
 
 def setup_calendar(year: str, language: str = "python", auto_download=True, verbose: bool = False):
@@ -155,10 +156,10 @@ def setup_calendar(year: str, language: str = "python", auto_download=True, verb
 			with open(lib, "w") as lib_rs:
 				lib_rs.write(
 					rust_lib_content.format(
-						mods="".join(rust_lib_mod_content.format(day=day) for day in range(1, 25 + 1))
+						mods="".join(rust_lib_mod_content.format(day=day) for day in range(1, DAYS + 1))
 					)
 				)
-		for day in range(1, 12 + 1):
+		for day in range(1, DAYS + 1):
 			path = os.path.join(year, f"day_{day:0>2}.rs")
 			if not os.path.exists(path):
 				with open(path, "w") as src:
@@ -169,12 +170,12 @@ def setup_calendar(year: str, language: str = "python", auto_download=True, verb
 				main.write(
 					rust_main_content.format(
 						year=year,
-						single_days="\n        ".join(f"day_{day:0>2}, /**/" for day in range(1, 25 + 1))
+						single_days="\n        ".join(f"day_{day:0>2}, /**/" for day in range(1, DAYS + 1))
 					)
 				)
 
 	def python():
-		for day in range(1, 12 + 1):
+		for day in range(1, DAYS + 1):
 			path = os.path.join(year, f"day_{day:0>2}.py")
 			if not os.path.exists(path):
 				with open(path, "w") as src:
@@ -190,7 +191,7 @@ def setup_calendar(year: str, language: str = "python", auto_download=True, verb
 			config.read("local_config.ini")
 			session = config["auto_download"]["session"]
 		keep_downloading = True
-		for day in range(1, 12 + 1):
+		for day in range(1, DAYS + 1):
 			path = os.path.join(directory, f"day_{day:0>2}_input.txt")
 			if not os.path.exists(path):
 				with open(path, "w") as day_input:
@@ -230,4 +231,4 @@ def setup_calendar(year: str, language: str = "python", auto_download=True, verb
 
 
 if __name__ == "__main__":
-	setup_calendar("2025", "rust", False, True)
+	setup_calendar("2026", "rust", False, True)
