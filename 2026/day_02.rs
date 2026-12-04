@@ -7,31 +7,19 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use utils::parsing::parse_chars;
+use utils::{from_char, parsing::parse_chars};
 
 type Parsed = Vec<Waypoint>;
 
 #[derive(Debug, Copy, Clone, Hash, Eq, PartialEq)]
+#[from_char]
 pub enum Waypoint {
-	R,
-	O,
-	Y,
-	G,
-	B,
-	V,
-}
-
-impl From<char> for Waypoint {
-	fn from(value: char) -> Self {
-		match value {
-			'r' => Self::R,
-			'o' => Self::O,
-			'y' => Self::Y,
-			'g' => Self::G,
-			'b' => Self::B,
-			_v => Self::V,
-		}
-	}
+	R = 'r',
+	O = 'o',
+	Y = 'y',
+	G = 'g',
+	B = 'b',
+	V = 'v',
 }
 
 impl Sub for Waypoint {
