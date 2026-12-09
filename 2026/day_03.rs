@@ -62,7 +62,7 @@ pub mod part2 {
 		}
 		let mut squares = 0;
 		for (i, (r1, c1)) in trees.iter().enumerate() {
-			for (j, (r2, c2)) in trees[i + 1..].iter().enumerate() {
+			for (r2, c2) in &trees[i + 1..] {
 				if c2 <= c1 {
 					continue;
 				}
