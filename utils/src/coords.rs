@@ -70,7 +70,7 @@ pub enum Direction {
 }
 
 impl Direction {
-	pub const UP: Self = Self::E;
+	pub const UP: Self = Self::N;
 	pub const RIGHT: Self = Self::E;
 	pub const DOWN: Self = Self::S;
 	pub const LEFT: Self = Self::W;
