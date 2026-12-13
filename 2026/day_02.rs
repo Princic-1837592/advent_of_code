@@ -11,7 +11,7 @@ use utils::{from_char, parsing::parse_chars};
 
 type Parsed = Vec<Waypoint>;
 
-#[derive(Debug, Copy, Clone, Hash, Eq, PartialEq)]
+#[derive(Copy, Clone, Hash, Eq, PartialEq)]
 #[from_char]
 pub enum Waypoint {
 	R = 'r',

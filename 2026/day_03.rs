@@ -10,7 +10,7 @@ use utils::{from_char, parsing::parse_matrix};
 
 type Parsed = Vec<Vec<Cell>>;
 
-#[derive(Debug, Copy, Clone)]
+#[derive(Copy, Clone)]
 #[from_char]
 pub enum Cell {
 	Tree = '#',
