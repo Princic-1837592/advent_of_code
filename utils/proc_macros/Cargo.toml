@@ -8,7 +8,7 @@ proc-macro = true
 
 [[test]]
 name = "tests"
-path = "tests/test.rs"
+path = "../tests/test.rs"
 
 [dependencies]
 quote = "1"
