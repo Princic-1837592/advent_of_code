@@ -16,3 +16,4 @@ path = "main.rs"
 utils = { path = "../utils" }
 regex = "1.13.2"
 unzip-n = "0.1.4"
+min-heap = "1.0.0"
