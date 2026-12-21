@@ -56,9 +56,9 @@ pub mod part1 {
 
 	use super::{Parsed, Tile};
 
-	pub fn solve(input: Parsed) -> usize {
+	pub fn solve(regions: Parsed) -> usize {
 		let mut result = 1;
-		for (region, robots, _shelters) in input {
+		for (region, robots, _shelters) in regions {
 			let (width, height) = (region[0].len(), region.len());
 			let mut regional_sum = 0;
 			for robot in robots {
@@ -92,27 +92,15 @@ pub mod part2 {
 
 	use min_heap::MinHeap;
 	use unzip_n::unzip_n;
-	use utils::{
-		coords::u_iter_cross_near,
-		matrix::{pprint, PPrintOptions},
-	};
+	use utils::coords::u_iter_cross_near;
 
 	use super::{Parsed, Tile};
 
 	unzip_n!(pub 4);
 
-	pub fn solve(input: Parsed) -> usize {
-		const DIRECTIONS: [char; 4] = ['U', 'R', 'D', 'L'];
+	pub fn solve(regions: Parsed) -> usize {
 		let mut result = 1;
-		for (r, (region, robots, shelters)) in input.into_iter().enumerate() {
-			dbg!(r);
-			// if r == 1 {
-			// 	continue;
-			// }
-			//181736064
-			//29383200
-			//1112685904
-			//173443248
+		for (region, robots, shelters) in regions {
 			let (width, height) = (region[0].len(), region.len());
 			let mut distances = vec![vec![usize::MAX; width]; height];
 			let mut queue = VecDeque::from(shelters.iter().map(|&s| (s, 0)).collect::<Vec<_>>());
@@ -133,49 +121,13 @@ pub mod part2 {
 					}
 				}
 			}
-			pprint(&distances, Some(PPrintOptions { width: 3 }));
-			let mut regional_min = usize::MAX;
-			// let mut queue = VecDeque::from([(0, usize::MAX, robots, String::new())]);
-			let mut queue = MinHeap::from([(
-				usize::MAX,
-				robots.iter().map(|&(r, c)| distances[r][c]).sum::<usize>(),
-				0,
-				robots,
-				String::new(),
-			)]);
+			let mut queue = MinHeap::from([(usize::MAX, usize::MAX, 0, robots)]);
 			let mut seen = HashSet::new();
-			let mut min_steps = usize::MAX;
-			// while let Some((dist, steps, robots, directions)) = queue.pop_front() {
-			let mut iter = 0;
-			while let Some((_heuristic, dist, steps, robots, directions)) = queue.pop() {
-				// if iter == 3 {
-				// 	break;
-				// }
-				// iter += 1;
-				// if robots
-				// 	.iter()
-				// 	.all(|&(r, c)| matches!(region[r][c], Tile::Shelter))
-				// {
-				// 	regional_sum += steps;
-				// 	break;
-				// }
-				// dbg!(dist, &directions);
-				// if directions == "RRRRD" {
-				// dbg!("RRRRD", dist, steps);
-				// }
+			while let Some((_heuristic, dist, steps, robots)) = queue.pop() {
 				if dist == 0 {
-					regional_min = regional_min.min(steps);
-					// dbg!(steps, regional_min, directions);
-					min_steps = min_steps.min(steps);
+					result *= steps;
 					break;
 				}
-				// if steps > min_steps {
-				// 	continue;
-				// }
-				// if dist < min_steps {
-				// 	dbg!(dist);
-				// 	min_steps = dist;
-				// }
 				if seen.contains(&robots) {
 					continue;
 				}
@@ -184,86 +136,34 @@ pub mod part2 {
 					.clone()
 					.into_iter()
 					.map(|(r, c)| {
-						let mut nexts = u_iter_cross_near(r, c, width, height);
-						let (n0, n1, n2, n3) = (
-							nexts.next().unwrap(),
-							nexts.next().unwrap(),
-							nexts.next().unwrap(),
-							nexts.next().unwrap(),
-						);
+						let mut nexts =
+							u_iter_cross_near(r, c, width, height).map(|n @ (nr, nc)| {
+								if let Tile::Crystal = region[nr][nc] {
+									(r, c)
+								} else {
+									n
+								}
+							});
 						(
-							if let Tile::Crystal = region[n0.0][n0.1] {
-								(r, c)
-							} else {
-								n0
-							},
-							if let Tile::Crystal = region[n1.0][n1.1] {
-								(r, c)
-							} else {
-								n1
-							},
-							if let Tile::Crystal = region[n2.0][n2.1] {
-								(r, c)
-							} else {
-								n2
-							},
-							if let Tile::Crystal = region[n3.0][n3.1] {
-								(r, c)
-							} else {
-								n3
-							},
+							nexts.next().unwrap(),
+							nexts.next().unwrap(),
+							nexts.next().unwrap(),
+							nexts.next().unwrap(),
 						)
 					})
 					.unzip_n_vec();
-				queue.extend(
-					[
-						(unzip.0, DIRECTIONS[0]),
-						(unzip.1, DIRECTIONS[1]),
-						(unzip.2, DIRECTIONS[2]),
-						(unzip.3, DIRECTIONS[3]),
-					]
-					.map(|(robots, direction)| {
-						let next_dirs = format!("{}{}", directions, direction);
-						let estimated_dist =
-							robots.iter().map(|&(r, c)| distances[r][c]).sum::<usize>();
-						(
-							estimated_dist + steps * 30,
-							estimated_dist,
-							steps + 1,
-							robots,
-							next_dirs,
-						)
-					}),
-				);
-				// dbg!(&queue);
+				queue.extend([unzip.0, unzip.1, unzip.2, unzip.3].map(|robots| {
+					let estimated_dist =
+						robots.iter().map(|&(r, c)| distances[r][c]).max().unwrap();
+					(estimated_dist + steps, estimated_dist, steps + 1, robots)
+				}));
 			}
-			result *= regional_min;
 		}
 		result
-		// 14357149056 too high
 	}
 }
 
-/*
-###################
-#@#...#@....#@....#
-#.#.#.#.###.#.#####
-#...#.#.#.#.#.#...#
-#.#####.#.#.#.#.#.#
-#....S#...#S#...#S#
-###################
-*/
-
 pub fn main(test: bool, verbose: bool) -> Duration {
-	let test_input = "###################\r
-#@#...#@....#@....#\r
-#.#.#.#.###.#.#####\r
-#...#.#.#.#.#.#...#\r
-#.#####.#.#.#.#.#.#\r
-#....S#...#S#...#S#\r
-###################\r
-"
-	.to_owned();
 	let test_input = "###################\r
 #@#...#@....#@....#\r
 #.#.#.#.###.#.#####\r
